@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>МЕНЮ</title>
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4b0.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+<style>
+body{font-family:'Manrope',sans-serif;margin:0;padding:20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;
+  background:radial-gradient(circle at 20% 20%,#2d4fff22,transparent 35%),radial-gradient(circle at 80% 30%,#00d4ff22,transparent 35%),radial-gradient(circle at 50% 100%,#ffffff08,transparent 50%),#0a0c12;}
+.hidden{display:none;}
+.menu,.container,.updates{width:90%;max-width:400px;margin-top:12px;padding:12px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:fadeIn 1s ease;}
+.menu,.container{border-radius:20px;box-shadow:0 4px 30px rgba(0,0,0,.1);text-align:center;}
+.updates{border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:left;}
+.menu h1,.container h1{margin-bottom:1rem;color:#fff;font-size:1.6rem;}
+.updates h2{font-size:1.1rem;color:#fff;margin-bottom:.5rem;text-align:center;}
+.updates ul{list-style:"✨ ";margin:0;padding-left:1rem;color:#ddd;font-size:.9rem;}
+.updates li{margin-bottom:.3rem;}
+.menu button,.calc-btn{width:100%;min-height:60px;padding:.7rem;margin-bottom:.6rem;font-size:1rem;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;cursor:pointer;transition:transform .2s ease,box-shadow .3s ease;}
+.menu button:active,.calc-btn:active{transform:scale(.97);}
+.menu button:hover,.calc-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.15);box-shadow:0 10px 25px rgba(255,255,255,.08);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px);}to{opacity:1;transform:translateY(0);}}
+label{display:block;width:100%;margin:.6rem 0 .3rem;color:#fff;font-size:.9rem;font-weight:500;text-align:left;}
+input{display:block;width:100%;box-sizing:border-box;padding:.5rem;margin-bottom:.8rem;font-size:1rem;text-align:center;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px;transition:box-shadow .3s ease,transform .2s ease;}
+input:focus{outline:none;border-color:#8fd3ff;box-shadow:0 0 0 4px rgba(143,211,255,.15);transform:scale(1.02);}
+.search-row{display:flex;gap:.5rem;align-items:stretch;margin-bottom:.8rem;}
+.search-row input{flex:1;min-width:0;margin:0;}
+.search-row .calc-btn{width:auto;min-height:0;margin:0;padding:.5rem 1rem;}
+.results-box{margin-top:15px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:24px;}
+.result{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:space-between;align-items:center;margin:0;padding:8px 0;text-align:left;font-size:.95rem;font-weight:600;color:#f3f4f6;border-bottom:1px solid rgba(255,255,255,.08);transition:all .3s ease;}
+@media (max-width:480px){.result{font-size:.88rem;}}
+#totalNet{display:none;}
+#totalGross{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:120px;padding:18px;text-align:center;line-height:1.2;font-size:2.3rem;font-weight:800;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:24px;}
+.buttons{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;}
+.footer{margin-top:1rem;font-size:.75rem;color:rgba(255,255,255,.5);text-align:center;user-select:none;}
+#qrContainer{display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:20px;background:rgba(255,255,255,.08);border-radius:24px;}
+#qrContainer canvas,#qrContainer img{background:#fff;padding:18px;border-radius:18px;box-shadow:0 10px 25px rgba(0,0,0,.2);}
+#qrContainer .qr-label{display:none;}
+#uuidBox input,#uuidBox button{height:40px;}
+#uuidBox button{display:flex;align-items:center;justify-content:center;}
+#cellList{display:flex;flex-direction:column;height:220px;overflow-y:auto;margin-bottom:.8rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:6px 0;}
+#cellList button{flex:none;padding:.45rem;font-size:1rem;color:#fff;background:none;border:none;cursor:pointer;}
+#cellList button.active{background:#64b5f6;color:#000;}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Меню -->
+<div class="menu" id="menu">
+  <h1>🚀 Меню</h1>
+  <button id="btnZP">💼 Розрахунок зарплати</button>
+  <button id="btnQR">📱 QR-коди комірок</button>
+</div>
+
+<!-- Блок "Що нового" -->
+<div class="updates">
+  <h2>🆕 Що нового v2.5 </h2>
+  <ul>
+    <li>Список комірок тепер відкривається прямо на сторінці, без додаткового вікна</li>
+  </ul>
+</div>
+
+<!-- Калькулятор -->
+<div class="container hidden" id="calculator">
+  <h1>💼 Розрахунок зарплати</h1>
+
+  <label>🕒 Відпрацьовано годин:</label>
+  <input type="number" id="hours" value="" min="0" inputmode="decimal">
+
+  <label>📊 Фактична результативність:</label>
+  <input type="number" id="performance" value="" min="0" inputmode="decimal">
+
+  <div class="results-box">
+  <div class="result" id="salaryGross">💰 Зарплата за години: 0 грн</div>
+  <div class="result" id="bonusStart">🎯 Стартовий бонус: 0 грн</div>
+  <div class="result" id="bonusExtra">🚀 Бонус за перевиконання: 0 грн</div>
+  <div class="result" id="totalGross"> </div>
+  <div class="result" id="totalNet">💳 Після податку 22%: 0 грн</div>
+</div>
+
+  <div class="buttons">
+    <button class="calc-btn" id="reset">🧹 Очистити</button>
+    <button class="calc-btn" id="back">⬅️ Повернутись у меню</button>
+  </div>
+</div>
+
+<!-- QR-коди -->
+<div class="container hidden" id="qrBlock">
+  <h1>📱 QR-коди комірок</h1>
+  <label>Пошук комірки:</label>
+  <div class="search-row">
+    <input type="tel" inputmode="numeric" id="searchCell" placeholder="Наприклад: 71" />
+    <button class="calc-btn" id="clearSearch">🧹</button>
+  </div>
+  <label>Виберіть комірку:</label>
+  <div id="cellList"></div>
+  <div id="qrContainer"></div>
+  <!-- UUID field + copy button -->
+  <div id="uuidBox" style="display:none; width:100%; margin-top:10px; display:flex; align-items:stretch; gap:6px; justify-content:center;">
+    <input id="uuidField" readonly style="flex:1; padding:0.4rem; text-align:center;">
+    <button id="copyUUID" style="width:42px; padding:0.4rem; border-radius:8px; border:none; background:linear-gradient(90deg,#64b5f6,#ba68c8); color:white; font-size:18px; cursor:pointer;">📋</button>
+  </div>
+
+  <div class="buttons">
+    <button class="calc-btn" id="backQR">⬅️ Повернутись у меню</button>
+  </div>
+</div>
+
+<div class="footer">Version 2.5 © 2025 Стоцький В.В.</div>
+
+<script src="./cells.js"></script>
+<script>
+const menu=document.getElementById('menu');
+const calculator=document.getElementById('calculator');
+const qrBlock=document.getElementById('qrBlock');
+const updates=document.querySelector('.updates');
+
+document.getElementById('btnZP').onclick=()=>{
+  menu.classList.add('hidden');
+  updates.classList.add('hidden');
+  calculator.classList.remove('hidden');
+};
+document.getElementById('btnQR').onclick=()=>{
+  menu.classList.add('hidden');
+  updates.classList.add('hidden');
+  qrBlock.classList.remove('hidden');
+};
+document.getElementById('back').onclick=()=>{
+  calculator.classList.add('hidden');
+  menu.classList.remove('hidden');
+  updates.classList.remove('hidden');
+};
+document.getElementById('backQR').onclick=()=>{
+  qrBlock.classList.add('hidden');
+  menu.classList.remove('hidden');
+  updates.classList.remove('hidden');
+};
+
+
+const hourlyRate=133.50;
+const target=99;
+
+function updateCalc(){
+ const hours=Math.max(0,+document.getElementById('hours').value||0);
+ const perf=Math.max(0,+document.getElementById('performance').value||0);
+
+ const salary=hours*hourlyRate;
+
+ let startBonus=0;
+ if(perf>=target){
+   startBonus=target*hours*0.25;
+ }
+
+ let rate=0;
+ if(perf>=200) rate=1.6;
+ else if(perf>=150) rate=1.4;
+ else if(perf>=120) rate=1.0;
+ else if(perf>=99) rate=0.6;
+
+ let extraBonus=0;
+ if(perf>target){
+   extraBonus=(perf-target)*hours*rate;
+ }
+
+ const gross=salary+startBonus+extraBonus;
+ const net=gross*0.78;
+
+ document.getElementById('salaryGross').textContent='💰 Зарплата за години: '+(salary*0.78).toFixed(2)+' грн';
+ document.getElementById('bonusStart').textContent='🎯 Стартовий бонус: '+(startBonus*0.78).toFixed(2)+' грн';
+ document.getElementById('bonusExtra').textContent='🚀 Бонус за перевиконання: '+(extraBonus*0.78).toFixed(2)+' грн';
+ document.getElementById('totalGross').innerHTML=
+'<div style="font-size:.8rem;opacity:.7;letter-spacing:1px;">ВСЬОГО ДО ВИПЛАТИ</div>'+
+'<div style="font-size:1.8rem;font-weight:800;margin-top:6px;">'+
+net.toFixed(2)+' грн</div>';
+ document.getElementById('totalNet').textContent='💳 Після податку 22%: '+net.toFixed(2)+' грн';
+}
+
+// не даємо ввести мінус
+['hours','performance'].forEach(id=>document.getElementById(id).addEventListener('beforeinput',e=>{ if(e.data&&e.data.includes('-')) e.preventDefault(); }));
+
+document.getElementById('hours').oninput=updateCalc;
+document.getElementById('performance').oninput=updateCalc;
+
+document.getElementById('reset').onclick=()=>{
+ document.getElementById('hours').value='';
+ document.getElementById('performance').value='';
+ updateCalc();
+};
+
+
+const cellSelect=get('cellSelect'),searchCell=get('searchCell');
+function fillSelect(filter=""){ cellSelect.innerHTML='<option value="">Виберіть комірку</option>';
+  for(let key in qrData){ if(key.toLowerCase().includes(filter.toLowerCase())){ let o=document.createElement('option'); o.value=key;o.textContent=key;cellSelect.appendChild(o);} } }
+fillSelect();
+
+searchCell.oninput=e=>{ e.target.value=e.target.value.replace(/[^0-9\-]/g,''); fillSelect(e.target.value); };
+get('clearSearch').onclick=()=>{ searchCell.value=''; fillSelect(); searchCell.focus(); };
+cellSelect.onchange=()=>{ const qrC=get('qrContainer'); qrC.innerHTML=''; const v=cellSelect.value;
+  if(v){ const data=qrData[v]||""; if(!data){ let p=document.createElement('p'); p.textContent='🔔 Для цієї комірки значення ще не задано.'; p.style.color='rgba(0,0,0,0.6)'; qrC.appendChild(p);} else new QRCode(qrC,{text:data,width:200,height:200,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H}); }};
+updateTotal();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Ensure qrData exists
+  if (typeof qrData === 'undefined') {
+    console.warn('qrData not found');
+    return;
+  }
+
+  const qrContainer = document.getElementById('qrContainer');
+  const cellList = document.getElementById('cellList');
+  let selected = '';
+  const searchCell = document.getElementById('searchCell');
+  const clearSearch = document.getElementById('clearSearch');
+  const uuidBox = document.getElementById('uuidBox');
+  const uuidField = document.getElementById('uuidField');
+  const copyUUIDbtn = document.getElementById('copyUUID');
+
+  // Small helper to clear QR display
+  function clearQR() {
+    qrContainer.innerHTML = '';
+    uuidField.value = '';
+    uuidBox.style.display = 'none';
+  }
+
+  // Populate select with keys from qrData (sorted naturally)
+  const keys = Object.keys(qrData).filter(k => qrData[k]).sort((a,b)=>{
+    // sort by numeric rack-row like "12-3"
+    const [as,ap] = a.split('-').map(Number);
+    const [bs,bp] = b.split('-').map(Number);
+    if (as === bs) return ap - bp;
+    return as - bs;
+  });
+  function fillList(items) {
+    cellList.innerHTML = '';
+    items.forEach(k=>{
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = k;
+      btn.classList.toggle('active', k === selected);
+      btn.addEventListener('click', ()=> selectCell(k, true));
+      cellList.appendChild(btn);
+    });
+  }
+
+  function selectCell(key, scroll) {
+    selected = key;
+    Array.from(cellList.children).forEach(b=> b.classList.toggle('active', b.textContent === key));
+    renderQR(key, scroll);
+  }
+
+  // Generate QR for a given key (if uuid present)
+  let currentQRCode = null;
+  function renderQR(key, scroll) {
+    const uuid = qrData[key] || '';
+    qrContainer.innerHTML = '';
+    if (!uuid) {
+      uuidBox.style.display = 'none';
+      return;
+    }
+    // Create wrapper so we can add label under QR if desired
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.alignItems = 'center';
+    wrap.style.gap = '8px';
+    // QR size responsive: smaller on narrow screens
+    const size = Math.max(120, Math.min(220, Math.floor(window.innerWidth * 0.35)));
+    const qrEl = document.createElement('div');
+    qrEl.id = 'generatedQR';
+    wrap.appendChild(qrEl);
+    // optional label
+    const lbl = document.createElement('div'); lbl.className = 'qr-label';
+    lbl.textContent = key;
+    lbl.style.fontSize = '0.9rem';
+    lbl.style.color = '#222';
+    wrap.appendChild(lbl);
+
+    qrContainer.appendChild(wrap);
+    try {
+      currentQRCode = new QRCode(qrEl, {
+        text: uuid,
+        width: size,
+        height: size,
+        colorDark:"#000000",
+        colorLight:"#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    } catch (e) {
+      // fallback: show text
+      qrEl.textContent = uuid;
+    }
+
+    // show uuid and copy button
+    uuidField.value = uuid;
+    uuidBox.style.display = 'flex';
+
+    // on small screens, scroll to qrContainer so user sees QR
+    if (scroll) setTimeout(()=>{
+      qrContainer.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 120);
+  }
+
+  // filter list with search input
+  function filterList(q) {
+    const ql = q.trim().toLowerCase();
+    const found = keys.filter(k => !ql || k.toLowerCase().includes(ql));
+    fillList(found);
+    cellList.scrollTop = 0;
+    if (found.includes(selected)) return;
+    if (found.length) selectCell(found[0]);
+    else { selected = ''; clearQR(); }
+  }
+
+  searchCell.addEventListener('input', (e)=>{
+    filterList(e.target.value);
+  });
+
+  clearSearch.addEventListener('click', ()=>{
+    searchCell.value = '';
+    filterList('');
+    searchCell.focus();
+  });
+
+  // Initially show the whole list and the first QR
+  fillList(keys);
+  if (keys.length) selectCell(keys[0]);
+
+  // Copy functionality: try navigator.clipboard, fallback to selection
+  copyUUIDbtn.addEventListener('click', async ()=>{
+    const text = uuidField.value || '';
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        // iOS Safari workaround: temporarily make input editable and select
+        uuidField.removeAttribute('readonly');
+        uuidField.select();
+        uuidField.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+        uuidField.setAttribute('readonly', 'readonly');
+        // deselect
+        window.getSelection().removeAllRanges();
+      }
+      // visual feedback
+      const orig = copyUUIDbtn.innerHTML;
+      copyUUIDbtn.innerHTML = '✅';
+      setTimeout(()=>{ copyUUIDbtn.innerHTML = orig; }, 900);
+    } catch (err) {
+      console.error('Copy failed', err);
+      // fallback: prompt with the UUID so user can long-press to copy on mobile
+      alert('Копіювання не вдалося автоматично. Скопіюйте вручну:\n' + text);
+    }
+  });
+
+  // Enter on search moves focus to the list
+  searchCell.addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (cellList.firstChild) cellList.firstChild.focus();
+    }
+  });
+
+  // Resize handler to re-render QR for better size on orientation change
+  window.addEventListener('orientationchange', ()=> {
+    if (selected) {
+      renderQR(selected);
+    }
+  });
+});
+</script>
+<script>
+// Збереження калькулятора
+(() => {
+  const KEY = 'calcState';
+  const hours = document.getElementById('hours');
+  const perf = document.getElementById('performance');
+  const save = open => {
+    try { localStorage.setItem(KEY, JSON.stringify({open, hours: hours.value, perf: perf.value})); } catch (e) {}
+  };
+  hours.addEventListener('input', () => save(true));
+  perf.addEventListener('input', () => save(true));
+  document.getElementById('reset').addEventListener('click', () => save(true));
+  document.getElementById('btnZP').addEventListener('click', () => save(true));
+  document.getElementById('back').addEventListener('click', () => save(false));
+  try {
+    const st = JSON.parse(localStorage.getItem(KEY));
+    if (st) {
+      hours.value = st.hours;
+      perf.value = st.perf;
+      if (st.hours || st.perf) updateCalc();
+      if (st.open) document.getElementById('btnZP').click();
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
